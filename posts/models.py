@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils.text import Truncator
 
 # Create your models here.
 class Post(models.Model):
@@ -7,6 +8,22 @@ class Post(models.Model):
     date = models.DateTimeField(auto_now_add=True)
     last_updated = models.DateTimeField(auto_now=True)
     published = models.BooleanField(default=False)
+    excerpt = models.CharField(max_length=300, blank=True)
+    estimated_read_time = models.PositiveIntegerField(default=0)
+
+    def save(self, *args, **kwargs):
+        if not self.excerpt:
+            self.excerpt = Truncator(self.content).chars(200, truncate='...')
+        super().save(*args, **kwargs)
+        if not self.estimated_read_time:
+            self.estimated_read_time = self.calculate_estimated_read_time()
+            super().save(update_fields=['estimated_read_time'])
+    
+    def calculate_estimated_read_time(self):
+        word_count = len(self.content.split())
+        average_reading_speed = 200  # words per minute
+        estimated_time = word_count / average_reading_speed
+        return max(1, round(estimated_time))  # Ensure at least 1 minute
 
     def __str__(self):
         return f'{self.title}'
