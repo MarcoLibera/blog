@@ -20,7 +20,7 @@
   {% if featured %}
   <section id="latest">
     <div class="section-head">
-      <h2>latest entry</h2>
+      <h2>featured entry</h2>
     </div>
 
     <article class="featured">
@@ -29,7 +29,7 @@
         <p class="excerpt">{{ featured.excerpt }}</p>
         <div class="meta-row">
           <span class="tag">{{ featured.topic.name }}</span>
-          <span>{{ featured.reading_minutes }} min read</span>
+          <span>{{ featured.estimated_read_time }} min read</span>
         </div>
       </div>
       <img src="{{ featured.images.first.image.url }}">

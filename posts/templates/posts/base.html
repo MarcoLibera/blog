@@ -17,7 +17,7 @@
 
   <header>
     <div class="header-row">
-      <div class="wordmark"><span class="dot"></span>{{ site_name|default:"Marco's Field Notes" }}</div>
+      <a href="{% url 'posts:index' %}"><div class="wordmark"><span class="dot"></span>{{ site_name|default:"Marco's Field Notes" }}</div></a>
       <nav>
         <a href="{% url 'posts:index' %}">home</a>
         <a href="https://github.com/MarcoLibera">github</a>
