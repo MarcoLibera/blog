@@ -1,15 +1,17 @@
 from django.db import models
-from django.utils.text import Truncator
+from django.utils.text import Truncator, slugify
+
 
 # Create your models here.
 class Post(models.Model):
     title = models.CharField(max_length=200)
     content = models.TextField()
-    date = models.DateTimeField(auto_now_add=True)
+    date_created = models.DateTimeField(auto_now_add=True)
     last_updated = models.DateTimeField(auto_now=True)
     published = models.BooleanField(default=False)
     excerpt = models.CharField(max_length=300, blank=True)
     estimated_read_time = models.PositiveIntegerField(default=0)
+    tags = models.ManyToManyField('Tag', blank=True, related_name='posts')
 
     def save(self, *args, **kwargs):
         if not self.excerpt:
@@ -32,6 +34,17 @@ class ImagePost(models.Model):
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="images")
     image = models.ImageField(upload_to="post_images")
     caption = models.CharField(max_length=200, blank=True)
+
+class Tag(models.Model):
+    name = models.CharField(max_length=50, unique=True)
+
+    def save(self, *args, **kwargs):
+        self.name = self.name.lower()
+        self.name = slugify(self.name)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.name
 
 
 # class Comments(models.Model):

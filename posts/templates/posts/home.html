@@ -41,53 +41,39 @@
   <section class="entries">
     <div class="section-head">
       <h2>earlier entries</h2>
-      {% if entries.paginator %}
-      <span class="count">page {{ entries.number }} of {{ entries.paginator.num_pages }}</span>
-      {% endif %}
     </div>
 
-    {% for entry in entries %}
-    <article class="entry">
-      <div class="logno"><span>{{ entry.log_number|stringformat:"03d" }}</span>{{ entry.published_date|date:"M j" }}</div>
-      <div>
-        <h3><a href="{% url 'posts:get_post' post_id=entry.pk %}">{{ entry.title }}</a></h3>
-        <p class="excerpt">{{ entry.excerpt }}</p>
-        <div class="meta-row">
-          <span class="tag">{{ entry.topic.name }}</span>
-          <span>{{ entry.estimated_read_time }} min read</span>
+    <div class="entry-list">
+      {% for entry in entries %}
+      <article class="entry">
+        <div>
+          <h3><a href="{% url 'posts:get_post' post_id=entry.pk %}">{{ entry.title }}</a></h3>
+          <p class="excerpt">{{ entry.excerpt }}</p>
+          <div class="meta-row">
+            <span>{{ entry.estimated_read_time }} min read</span>
+            <span>|</span>
+            <span>{{ entry.date_created|date:"M j" }}</span>
+            <span>|</span>
+            <span class="tag">
+              {% if entry.tags.all %}
+                {% for tag in entry.tags.all|slice:"0:3" %}
+                  #{{ tag.name }}&nbsp;
+                {% endfor %}
+              {% endif %}
+            </span>
+          </div>
         </div>
-      </div>
-    </article>
-    {% endfor %}
+      </article>
+      {% endfor %}
+    </div>
   </section>
   {% else %}
   <section class="entries">
     <p class="excerpt">No entries yet — the first one goes here.</p>
   </section>
   {% endif %}
-
-  {% if entries.has_other_pages %}
-  <nav class="mono" aria-label="Entry pages">
-    {% if entries.has_previous %}
-      <a href="?page={{ entries.previous_page_number }}">newer</a>
-    {% endif %}
-    {% if entries.has_next %}
-      <a href="?page={{ entries.next_page_number }}">older</a>
-    {% endif %}
-  </nav>
-  {% endif %}
-
-  {% if topics %}
-  <section class="topics" id="topics">
-    <div class="section-head">
-      <h2>browse by topic</h2>
-    </div>
-    <div class="topic-chips">
-      {% for topic in topics %}
-      <a href="{% url 'blog:topic_detail' slug=topic.slug %}">{{ topic.name }}</a>
-      {% endfor %}
-    </div>
-  </section>
-  {% endif %}
+  <div style="text-align: center; margin-top: 2rem;">
+    <a href="{% url 'posts:all_posts' page=1 %}" class="button">Browse all entries</a>
+  </div>
 
 {% endblock %}
