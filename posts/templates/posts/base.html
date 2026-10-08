@@ -17,9 +17,10 @@
 
   <header>
     <div class="header-row">
-      <a href="{% url 'posts:index' %}"><div class="wordmark"><span class="dot"></span>{{ site_name|default:"Marco's Field Notes" }}</div></a>
+      <a href="{% url 'posts:index' %}"><div class="wordmark"><span class="dot"></span>Marco's Field Notes</div></a>
       <nav>
         <a href="{% url 'posts:index' %}">home</a>
+        <a href="{% url 'posts:all_posts' page=1 %}">posts</a>
         <a href="https://github.com/MarcoLibera">github</a>
         <a href="{% url 'posts:about' %}">about</a>
       </nav>
@@ -37,7 +38,7 @@
         <a href="https://github.com/MarcoLibera">github</a>
         <a href="{% url 'posts:about' %}">about</a>
       </nav>
-    <div class="fineprint">{{ site_name|default:"field notes" }} — Started {{ started_date|default:"jan 2026" }}. Some content on this site is drafted with the help of AI tools and reviewed/edited by me before publishing.</div>
+    <div class="fineprint">field notes — Started jan 2026. Some content on this site is drafted with the help of AI tools and reviewed/edited by me before publishing.</div>
   </footer>
 
 </div>

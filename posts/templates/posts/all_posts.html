@@ -1,0 +1,51 @@
+{% extends "posts/base.html" %}
+
+{% block content %}
+
+{% if entries %}
+<section class="entries">
+    <div class="hero">
+        <h1>Posts</h1>
+        <p class="lede">Page {{ entries.number }}</p>
+    </div>
+
+    <div class="entry-list">
+        {% for entry in entries %}
+        <article class="entry">
+            <div>
+                <h3><a href="{% url 'posts:get_post' post_id=entry.pk %}">{{ entry.title }}</a></h3>
+                <p class="excerpt">{{ entry.excerpt }}</p>
+                <div class="meta-row">
+                    <span>{{ entry.estimated_read_time }} min read</span>
+                    <span>|</span>
+                    <span>{{ entry.date_created|date:"M j" }}</span>
+                    <span>|</span>
+                    <span class="tag">
+                        {% if entry.tags.all %}
+                        {% for tag in entry.tags.all|slice:"0:3" %}
+                            #{{ tag.name }}&nbsp;
+                        {% endfor %}
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% else %}
+<section class="entries">
+    <p class="excerpt">No entries yet — the first one goes here.</p>
+</section>
+{% endif %}
+
+<div id="browse-button">
+    {% if entries.has_previous %}
+        <a href="{% url 'posts:all_posts' page=entries.previous_page_number %}" class="button">Previous page</a>
+    {% endif %}
+    {% if entries.has_next %}
+        <a href="{% url 'posts:all_posts' page=entries.next_page_number %}" class="button">Next page</a>
+    {% endif %}
+</div>
+
+{% endblock content %}
