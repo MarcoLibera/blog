@@ -375,11 +375,26 @@
   }
 
   /* ---------- post page ---------- */
-figure.image {
+.post-content figure.image {
+    margin: 28px auto;
     text-align: center;
 }
 
-figure.image img {
-    max-height: min(70vh, 400px);
+/* Cap post images: never wider than the column (or 700px),
+   never taller than 480px / 70% of the viewport. Aspect ratio is preserved. */
+.post-content img {
+    display: block;
+    margin: 0 auto;
+    width: auto;
+    height: auto;
     max-width: min(100%, 700px);
+    max-height: min(70vh, 480px);
+    object-fit: contain;
+}
+
+.post-content figcaption {
+    margin-top: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--ink-soft);
 }
