@@ -1,6 +1,8 @@
 from django.db import models
 from django.utils.text import Truncator, slugify
 
+from .rendering import markdown_to_text
+
 
 # Create your models here.
 class Post(models.Model):
@@ -15,14 +17,14 @@ class Post(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.excerpt:
-            self.excerpt = Truncator(self.content).chars(200, truncate='...')
+            self.excerpt = Truncator(markdown_to_text(self.content)).chars(200, truncate='...')
         super().save(*args, **kwargs)
         if not self.estimated_read_time:
             self.estimated_read_time = self.calculate_estimated_read_time()
             super().save(update_fields=['estimated_read_time'])
     
     def calculate_estimated_read_time(self):
-        word_count = len(self.content.split())
+        word_count = len(markdown_to_text(self.content).split())
         average_reading_speed = 200  # words per minute
         estimated_time = word_count / average_reading_speed
         return max(1, round(estimated_time))  # Ensure at least 1 minute
