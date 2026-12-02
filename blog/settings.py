@@ -139,7 +139,9 @@ MAILERS = {
 
 # Media files
 MEDIA_URL = "/media/"
-MEDIA_ROOT = "/var/www/blog/media"
+# Uploaded files. Production uses /var/www/blog/media; set DJANGO_MEDIA_ROOT
+# in a local .env to use another folder (e.g. the project's "media" folder).
+MEDIA_ROOT = os.environ.get("DJANGO_MEDIA_ROOT", "/var/www/blog/media")
 
 CSRF_TRUSTED_ORIGINS = ["https://marcosfieldnotes.com", "https://www.marcosfieldnotes.com"]
 

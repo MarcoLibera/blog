@@ -1,23 +1,57 @@
 """Turn a post's Markdown content into safe HTML (and plain text).
 
-Post content is Markdown. On top of standard Markdown, a line containing
-only ``[[image N]]`` inserts the post's Nth attached image (counting from 1)
-as a figure with its caption.
+Post content is Markdown. An image on a line of its own becomes a figure,
+and its title becomes the caption:
+
+    ![Description of the image](/media/post_images/photo.jpg "Caption")
 """
 import html as html_lib
 import re
+import xml.etree.ElementTree as etree
 
 import markdown
 import nh3
-from django.utils.html import format_html, strip_tags
+from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
+from markdown.extensions import Extension
+from markdown.treeprocessors import Treeprocessor
 
-IMAGE_MARKER = re.compile(r"^[ \t]*\[\[image (\d+)\]\][ \t]*$", re.MULTILINE)
+
+class _FigureTreeprocessor(Treeprocessor):
+    """Turn a paragraph holding only an image into <figure> with a caption."""
+
+    def run(self, root):
+        for p in list(root.iter("p")):
+            children = list(p)
+            if (
+                len(children) != 1
+                or children[0].tag != "img"
+                or (p.text or "").strip()
+                or (children[0].tail or "").strip()
+            ):
+                continue
+            img = children[0]
+            caption = img.attrib.pop("title", "").strip()
+            if caption and not img.get("alt"):
+                img.set("alt", caption)
+            p.tag = "figure"
+            p.set("class", "image")
+            p.text = img.tail = None
+            if caption:
+                etree.SubElement(p, "figcaption").text = caption
+
+
+class _FigureExtension(Extension):
+    def extendMarkdown(self, md):
+        # Runs after inline parsing (priority 20), when <img> elements exist.
+        md.treeprocessors.register(_FigureTreeprocessor(md), "figures", 5)
+
 
 MARKDOWN_EXTENSIONS = [
     "extra",       # tables, fenced code blocks, footnotes, ...
     "nl2br",       # a single line break inside a paragraph stays a line break
     "sane_lists",
+    _FigureExtension(),
 ]
 
 # nh3's defaults cover everything Markdown produces; also keep the class on
@@ -28,13 +62,7 @@ ALLOWED_ATTRIBUTES = {
     "code": {"class"},
 }
 
-
-def _figure_html(image, fallback_alt):
-    caption = format_html("<figcaption>{}</figcaption>", image.caption) if image.caption else ""
-    return format_html(
-        '<figure class="image"><img src="{}" alt="{}">{}</figure>',
-        image.image.url, image.caption or fallback_alt, caption,
-    )
+IMG_SRC = re.compile(r'<img\b[^>]*\bsrc="([^"]+)"')
 
 
 def _normalize(content):
@@ -42,29 +70,22 @@ def _normalize(content):
     return (content or "").replace("\r\n", "\n").replace("\r", "\n")
 
 
-def render_markdown(content, images=(), fallback_alt=""):
-    """Render Markdown ``content`` to sanitized HTML, expanding [[image N]] markers."""
-    images = list(images)
-
-    def replace_marker(match):
-        n = int(match.group(1)) - 1
-        if 0 <= n < len(images):
-            # Blank lines around it make Markdown treat it as a raw HTML block.
-            return f"\n\n{_figure_html(images[n], fallback_alt)}\n\n"
-        return ""
-
-    text = IMAGE_MARKER.sub(replace_marker, _normalize(content))
-    html = markdown.markdown(text, extensions=MARKDOWN_EXTENSIONS)
+def render_markdown(content):
+    """Render Markdown ``content`` to sanitized HTML."""
+    html = markdown.markdown(_normalize(content), extensions=MARKDOWN_EXTENSIONS)
     return mark_safe(nh3.clean(html, attributes=ALLOWED_ATTRIBUTES))
 
 
-def render_post_html(post):
-    return render_markdown(post.content, post.images.all(), fallback_alt=post.title)
+def first_image_url(content):
+    """URL of the first image in Markdown ``content``, or ""."""
+    match = IMG_SRC.search(render_markdown(content))
+    return html_lib.unescape(match.group(1)) if match else ""
 
 
 def markdown_to_text(content):
     """Plain text of Markdown ``content`` (for excerpts and word counts)."""
-    text = IMAGE_MARKER.sub("", _normalize(content))
-    html = markdown.markdown(text, extensions=MARKDOWN_EXTENSIONS)
-    text = html_lib.unescape(strip_tags(html.replace("<br />", " ")))
+    html = render_markdown(content).replace("<br>", " ")
+    # Captions aren't part of the running text.
+    html = re.sub(r"<figcaption>.*?</figcaption>", " ", html, flags=re.S)
+    text = html_lib.unescape(strip_tags(html))
     return " ".join(text.split())

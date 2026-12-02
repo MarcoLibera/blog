@@ -11,7 +11,6 @@
   function setUp(textarea) {
     var token = csrfToken(textarea);
     var previewUrl = textarea.dataset.previewUrl;
-    var postId = textarea.dataset.postId || "";
     var lastHtml = "";
     var timer = null;
 
@@ -25,7 +24,6 @@
       timer = setTimeout(function () {
         var body = new FormData();
         body.append("content", plainText);
-        body.append("post_id", postId);
         body.append("csrfmiddlewaretoken", token);
         fetch(previewUrl, { method: "POST", body: body, credentials: "same-origin" })
           .then(function (r) {

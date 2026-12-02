@@ -1,7 +1,7 @@
 from django.db import models
 from django.utils.text import Truncator, slugify
 
-from .rendering import markdown_to_text
+from .rendering import first_image_url, markdown_to_text
 
 
 # Create your models here.
@@ -29,13 +29,12 @@ class Post(models.Model):
         estimated_time = word_count / average_reading_speed
         return max(1, round(estimated_time))  # Ensure at least 1 minute
 
+    def cover_image_url(self):
+        """Image for post cards: the first image in the content, else ""."""
+        return first_image_url(self.content)
+
     def __str__(self):
         return f'{self.title}'
-
-class ImagePost(models.Model):
-    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="images")
-    image = models.ImageField(upload_to="post_images")
-    caption = models.CharField(max_length=200, blank=True)
 
 class Tag(models.Model):
     name = models.CharField(max_length=50, unique=True)

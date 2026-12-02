@@ -7,7 +7,7 @@ from django.core.files.storage import default_storage
 from django.http import JsonResponse
 from django.urls import path, reverse
 
-from .models import Post, ImagePost, Tag
+from .models import Post, Tag
 from .rendering import render_markdown
 from .widgets import MarkdownEditorWidget
 
@@ -15,16 +15,9 @@ MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 UPLOAD_FORMATS = {"JPEG": "jpg", "PNG": "png", "GIF": "gif", "WEBP": "webp"}
 
 
-# Class to display ImagePost inline in the Post admin page
-class ImagePostInline(admin.TabularInline):
-    model = ImagePost
-    extra = 0
-
-
 # Register your models here.
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
-    inlines = [ImagePostInline]
     autocomplete_fields = ("tags",)
 
     def get_form(self, request, obj=None, **kwargs):
@@ -33,7 +26,11 @@ class PostAdmin(admin.ModelAdmin):
             form.base_fields["content"].widget = MarkdownEditorWidget(
                 upload_url=reverse("admin:posts_post_upload_image"),
                 preview_url=reverse("admin:posts_post_preview"),
-                post_id=obj.pk if obj else None,
+            )
+            form.base_fields["content"].help_text = (
+                "Markdown. Drag images in, paste them, or use the image button. "
+                'An image on its own line is shown as a figure; add a caption as '
+                '![description](url "Caption").'
             )
         return form
 
@@ -74,7 +71,7 @@ class PostAdmin(admin.ModelAdmin):
         if ext is None:
             return self._error("typeNotAllowed", 415)
         image.seek(0)
-        name = default_storage.save(f"post_images/uploads/{uuid.uuid4().hex}.{ext}", image)
+        name = default_storage.save(f"post_images/{uuid.uuid4().hex}.{ext}", image)
         return JsonResponse({"data": {"filePath": default_storage.url(name)}})
 
     def preview(self, request):
@@ -82,13 +79,7 @@ class PostAdmin(admin.ModelAdmin):
         if request.method != "POST":
             return self._error("importError", 405)
         self._check_can_edit(request)
-        images, title = (), ""
-        post_id = request.POST.get("post_id", "")
-        if post_id.isdigit():
-            post = Post.objects.filter(pk=int(post_id)).first()
-            if post:
-                images, title = post.images.all(), post.title
-        html = render_markdown(request.POST.get("content", ""), images, fallback_alt=title)
+        html = render_markdown(request.POST.get("content", ""))
         return JsonResponse({"html": html})
 
 @admin.register(Tag)

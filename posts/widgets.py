@@ -7,19 +7,16 @@ class MarkdownEditorWidget(forms.Textarea):
     """A textarea that the admin turns into an EasyMDE Markdown editor.
 
     ``upload_url`` receives dropped/pasted images; ``preview_url`` renders the
-    preview with the same code as the live site. ``post_id`` (when editing an
-    existing post) lets the preview show that post's [[image N]] figures.
+    preview with the same code as the live site.
     """
 
-    def __init__(self, upload_url, preview_url, post_id=None, attrs=None):
+    def __init__(self, upload_url, preview_url, attrs=None):
         attrs = {
             "data-markdown-editor": "",
             "data-upload-url": upload_url,
             "data-preview-url": preview_url,
             **(attrs or {}),
         }
-        if post_id is not None:
-            attrs["data-post-id"] = str(post_id)
         super().__init__(attrs=attrs)
 
     class Media:

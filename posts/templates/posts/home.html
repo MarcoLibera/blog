@@ -32,7 +32,9 @@
           <span>{{ featured.estimated_read_time }} min read</span>
         </div>
       </div>
-      <img src="{{ featured.images.first.image.url }}">
+      {% with cover=featured.cover_image_url %}
+      {% if cover %}<img src="{{ cover }}" alt="">{% endif %}
+      {% endwith %}
     </article>
   </section>
   {% endif %}
