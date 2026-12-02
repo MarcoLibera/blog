@@ -132,8 +132,8 @@ MAILERS = {
 MEDIA_URL = "/media/"
 MEDIA_ROOT = "/var/www/blog/media"
 
+CSRF_TRUSTED_ORIGINS = ["https://marcosfieldnotes.com", "https://www.marcosfieldnotes.com"]
 
-CSRF_TRUSTED_ORIGINS = ["16.176.117.167", "marcosfieldnotes.com"]
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
