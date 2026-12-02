@@ -6,7 +6,7 @@ from .models import Post
 # Create your views here.
 def index(request):
     posts = Post.objects.order_by("-date_created").filter(published=True).prefetch_related("tags")
-    featured = posts.filter(title="A simple web application").first()
+    featured = posts.filter(title="Deploying Django application on AWS").first()
     entries = posts.exclude(pk=featured.pk) if featured else posts
     paginator = Paginator(entries, 10)
     entries = paginator.get_page(1) # Default to the first page of entries
